@@ -1,0 +1,23 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets, live logs and volumes (see README "Messages and configuration")
+.env
+.env.*
+secrets/
+*.pem
+logs/
+*.log
+data/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

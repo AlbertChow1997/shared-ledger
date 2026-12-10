@@ -1,0 +1,1987 @@
+openapi: 3.1.0
+info:
+  title: Shared Ledger | CeADAR Hackathon
+  version: 0.1.0
+  description: Design contract for a local demo with synthetic data. Internal operations override the
+    default server. Monitoring routes belong to this project.
+servers:
+- url: http://127.0.0.1:8080/api/v1
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Identity
+      operationId: register
+      summary: Register an account, then sign in separately
+      security: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/E400'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+  /auth/login:
+    post:
+      tags:
+      - Identity
+      operationId: login
+      summary: Create a short-lived session
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /auth/session:
+    delete:
+      tags:
+      - Identity
+      operationId: logout
+      summary: Revoke the current session
+      security:
+      - userToken: []
+      responses:
+        '204':
+          description: Session revoked
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+  /me:
+    get:
+      tags:
+      - Identity
+      operationId: getMe
+      summary: Read my profile and default group
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+  /me/default-group:
+    put:
+      tags:
+      - Identity
+      operationId: setDefaultGroup
+      summary: Save my default group
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DefaultGroup'
+  /home:
+    get:
+      tags:
+      - Groups
+      operationId: getHome
+      summary: Open the default or selected group with its ten most recent entries
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Home'
+              example:
+                groups:
+                - groupId: g1
+                  name: Dublin Flat
+                  currency: EUR
+                  ownerId: u1
+                  version: 5
+                  members:
+                  - userId: u1
+                    displayName: Alice
+                  - userId: u2
+                    displayName: Ben
+                  - userId: u3
+                    displayName: Chloe
+                defaultGroupId: g1
+                activeGroupId: g1
+                balances:
+                  groupId: g1
+                  version: 5
+                  currency: EUR
+                  debts:
+                  - fromUserId: u3
+                    toUserId: u1
+                    amountMinor: 333
+                  myPayableMinor: 0
+                  myReceivableMinor: 0
+                recent:
+                - type: SETTLEMENT
+                  entryId: e3
+                  groupId: g1
+                  currency: EUR
+                  version: 5
+                  createdAt: '2026-12-10T12:00:00Z'
+                  createdBy: u2
+                  fromUserId: u2
+                  toUserId: u1
+                  amountMinor: 133
+                - title: Bus
+                  category: TRANSPORT
+                  amountMinor: 400
+                  occurredOn: '2026-12-09'
+                  type: EXPENSE
+                  entryId: e2
+                  groupId: g1
+                  currency: EUR
+                  version: 4
+                  createdAt: '2026-12-09T12:00:00Z'
+                  createdBy: u2
+                  paidBy: u2
+                  shares:
+                  - userId: u1
+                    amountMinor: 200
+                  - userId: u2
+                    amountMinor: 200
+                - title: Groceries
+                  category: GROCERIES
+                  amountMinor: 1000
+                  occurredOn: '2026-12-08'
+                  type: EXPENSE
+                  entryId: e1
+                  groupId: g1
+                  currency: EUR
+                  version: 3
+                  createdAt: '2026-12-08T12:00:00Z'
+                  createdBy: u1
+                  paidBy: u1
+                  shares:
+                  - userId: u1
+                    amountMinor: 334
+                  - userId: u2
+                    amountMinor: 333
+                  - userId: u3
+                    amountMinor: 333
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: query
+        required: false
+  /groups:
+    get:
+      tags:
+      - Groups
+      operationId: listGroups
+      summary: List my groups
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Groups'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+    post:
+      tags:
+      - Groups
+      operationId: createGroup
+      summary: Create a EUR group as its owner
+      security:
+      - userToken: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+          headers:
+            Idempotency-Replayed:
+              description: True when replaying a committed response
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: Idempotency-Key
+        schema:
+          type: string
+          format: uuid
+        in: header
+        required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGroup'
+  /groups/{groupId}:
+    get:
+      tags:
+      - Groups
+      operationId: getGroup
+      summary: Read the roster and current version
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+              example:
+                groupId: g1
+                name: Dublin Flat
+                currency: EUR
+                ownerId: u1
+                version: 2
+                members:
+                - userId: u1
+                  displayName: Alice
+                - userId: u2
+                  displayName: Ben
+                - userId: u3
+                  displayName: Chloe
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+  /groups/{groupId}/invitations:
+    post:
+      tags:
+      - Groups
+      operationId: createInvite
+      summary: Issue a single-use invitation as the group owner
+      security:
+      - userToken: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+  /memberships:
+    post:
+      tags:
+      - Identity
+      operationId: joinGroup
+      summary: Join a group using an invitation
+      security:
+      - userToken: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Group'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Join'
+  /groups/{groupId}/entries:
+    get:
+      tags:
+      - Ledger
+      operationId: listEntries
+      summary: Page through group entries by descending version
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LedgerPage'
+              example:
+                items:
+                - type: SETTLEMENT
+                  entryId: e3
+                  groupId: g1
+                  currency: EUR
+                  version: 5
+                  createdAt: '2026-12-10T12:00:00Z'
+                  createdBy: u2
+                  fromUserId: u2
+                  toUserId: u1
+                  amountMinor: 133
+                - title: Bus
+                  category: TRANSPORT
+                  amountMinor: 400
+                  occurredOn: '2026-12-09'
+                  type: EXPENSE
+                  entryId: e2
+                  groupId: g1
+                  currency: EUR
+                  version: 4
+                  createdAt: '2026-12-09T12:00:00Z'
+                  createdBy: u2
+                  paidBy: u2
+                  shares:
+                  - userId: u1
+                    amountMinor: 200
+                  - userId: u2
+                    amountMinor: 200
+                - title: Groceries
+                  category: GROCERIES
+                  amountMinor: 1000
+                  occurredOn: '2026-12-08'
+                  type: EXPENSE
+                  entryId: e1
+                  groupId: g1
+                  currency: EUR
+                  version: 3
+                  createdAt: '2026-12-08T12:00:00Z'
+                  createdBy: u1
+                  paidBy: u1
+                  shares:
+                  - userId: u1
+                    amountMinor: 334
+                  - userId: u2
+                    amountMinor: 333
+                  - userId: u3
+                    amountMinor: 333
+                nextCursor: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+      - name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        in: query
+        required: false
+      - name: cursor
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        in: query
+        required: false
+      - name: type
+        schema:
+          type: string
+          enum:
+          - EXPENSE
+          - SETTLEMENT
+        in: query
+        required: false
+  /groups/{groupId}/entries/{entryId}:
+    get:
+      tags:
+      - Ledger
+      operationId: getEntry
+      summary: Read an expense or settlement in this group
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entry'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+      - name: entryId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+  /groups/{groupId}/expenses:
+    post:
+      tags:
+      - Ledger
+      operationId: createExpense
+      summary: Record my expense, omitting participantIds to split among all members
+      security:
+      - userToken: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+              example:
+                title: Groceries
+                category: GROCERIES
+                amountMinor: 1000
+                occurredOn: '2026-12-08'
+                type: EXPENSE
+                entryId: e1
+                groupId: g1
+                currency: EUR
+                version: 3
+                createdAt: '2026-12-08T12:00:00Z'
+                createdBy: u1
+                paidBy: u1
+                shares:
+                - userId: u1
+                  amountMinor: 334
+                - userId: u2
+                  amountMinor: 333
+                - userId: u3
+                  amountMinor: 333
+          headers:
+            Idempotency-Replayed:
+              description: True when replaying a committed response
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+      - name: Idempotency-Key
+        schema:
+          type: string
+          format: uuid
+        in: header
+        required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewExpense'
+            example:
+              title: Groceries
+              category: GROCERIES
+              amountMinor: 1000
+              occurredOn: '2026-12-08'
+              expectedVersion: 2
+  /groups/{groupId}/balances:
+    get:
+      tags:
+      - Ledger
+      operationId: getBalances
+      summary: Read pairwise debts and my totals
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balances'
+              example:
+                groupId: g1
+                version: 4
+                currency: EUR
+                debts:
+                - fromUserId: u2
+                  toUserId: u1
+                  amountMinor: 133
+                - fromUserId: u3
+                  toUserId: u1
+                  amountMinor: 333
+                myPayableMinor: 133
+                myReceivableMinor: 0
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+  /groups/{groupId}/settlements:
+    post:
+      tags:
+      - Ledger
+      operationId: settlePair
+      summary: Confirm full offline settlement of my net debt to one member
+      security:
+      - userToken: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settlement'
+              example:
+                type: SETTLEMENT
+                entryId: e3
+                groupId: g1
+                currency: EUR
+                version: 5
+                createdAt: '2026-12-10T12:00:00Z'
+                createdBy: u2
+                fromUserId: u2
+                toUserId: u1
+                amountMinor: 133
+          headers:
+            Idempotency-Replayed:
+              description: True when replaying a committed response
+              schema:
+                type: boolean
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+      - name: Idempotency-Key
+        schema:
+          type: string
+          format: uuid
+        in: header
+        required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSettlement'
+            example:
+              toUserId: u1
+              expectedVersion: 4
+              expectedAmountMinor: 133
+  /groups/{groupId}/insights:
+    get:
+      tags:
+      - Insights
+      operationId: getInsights
+      summary: Read 30-day spending and calendar-month reminders with a totals-only fallback
+      security:
+      - userToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Insight'
+              example:
+                groupId: g2
+                version: 8
+                asOf: '2026-12-10'
+                totals:
+                  fromDate: '2026-11-11'
+                  throughDate: '2026-12-10'
+                  currency: EUR
+                  expenseCount: 2
+                  totalMinor: 1400
+                  categories:
+                  - category: GROCERIES
+                    totalMinor: 1000
+                  - category: TRANSPORT
+                    totalMinor: 400
+                mode: MODEL
+                modelVersion: seasonal-median-v1
+                narrative: 2 expenses in the last 30 days totalled €14.00. Groceries led at €10.00.
+                reminders:
+                - recurringKey: internet
+                  expectedOn: '2026-12-05'
+                  graceDays: 3
+                  historyMonths: 3
+                insufficientSeries: 0
+                reason: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: groupId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: path
+        required: true
+      - name: asOf
+        schema:
+          type: string
+          format: date
+        in: query
+        required: false
+  /internal/v1/health:
+    get:
+      tags:
+      - Model
+      operationId: getModelHealth
+      summary: Read model readiness and version
+      security:
+      - modelToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      servers:
+      - url: http://model:8000
+  /internal/v1/inferences:
+    post:
+      tags:
+      - Model
+      operationId: infer
+      summary: Generate a summary and forecast missing items from pseudonymous series
+      security:
+      - modelToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelOutput'
+              example:
+                modelVersion: seasonal-median-v1
+                narrative: 2 expenses in the last 30 days totalled €14.00. Groceries led at €10.00.
+                findings:
+                - seriesId: s1
+                  expectedOn: '2026-12-05'
+                  graceDays: 3
+                  historyMonths: 3
+                insufficientSeries: 0
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InferenceInput'
+            example:
+              asOf: '2026-12-10'
+              totals:
+                fromDate: '2026-11-11'
+                throughDate: '2026-12-10'
+                currency: EUR
+                expenseCount: 2
+                totalMinor: 1400
+                categories:
+                - category: GROCERIES
+                  totalMinor: 1000
+                - category: TRANSPORT
+                  totalMinor: 400
+              series:
+              - seriesId: s1
+                dates:
+                - '2026-09-05'
+                - '2026-10-05'
+                - '2026-11-05'
+      servers:
+      - url: http://model:8000
+  /internal/v1/model-checks:
+    post:
+      tags:
+      - Operations
+      operationId: runChecks
+      summary: Run synthetic checks and store the result
+      security:
+      - monitorToken: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+              example:
+                checkId: ck1
+                checkedAt: '2026-12-10T12:15:00Z'
+                source: LOCAL
+                status: PASS
+                modelVersion: seasonal-median-v1
+                suite: monthly-v1
+                passed: 6
+                total: 6
+                latencyMs: 42
+                peakRssKiB: null
+                failedCases: []
+                reason: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+            example:
+              suite: monthly-v1
+      servers:
+      - url: http://app:8081
+  /internal/v1/model-checks/latest:
+    get:
+      tags:
+      - Operations
+      operationId: getLatestCheck
+      summary: Read the latest monitoring result
+      security:
+      - monitorToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Check'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      servers:
+      - url: http://app:8081
+  /internal/v1/audit-events:
+    get:
+      tags:
+      - Operations
+      operationId: readAudit
+      summary: Read audit events with a dedicated reviewer credential
+      security:
+      - auditToken: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+        '503':
+          $ref: '#/components/responses/E503'
+      parameters:
+      - name: limit
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        in: query
+        required: false
+      - name: cursor
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        in: query
+        required: false
+      - name: actorId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: query
+        required: false
+      - name: requestId
+        schema:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        in: query
+        required: false
+      - name: from
+        schema:
+          type: string
+          format: date-time
+        in: query
+        required: false
+      - name: until
+        schema:
+          type: string
+          format: date-time
+        in: query
+        required: false
+      servers:
+      - url: http://app:8081
+components:
+  securitySchemes:
+    userToken:
+      type: http
+      scheme: bearer
+      description: Short-lived user session token
+    modelToken:
+      type: http
+      scheme: bearer
+      description: Application-to-model credential
+    monitorToken:
+      type: http
+      scheme: bearer
+      description: Dedicated model monitoring credential
+    auditToken:
+      type: http
+      scheme: bearer
+      description: Read-only audit reviewer credential
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        message:
+          type: string
+        requestId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+      required:
+      - code
+      - message
+      - requestId
+    Register:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 15
+          maxLength: 128
+          writeOnly: true
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - email
+      - password
+      - displayName
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 15
+          maxLength: 128
+          writeOnly: true
+      required:
+      - email
+      - password
+    Member:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - userId
+      - displayName
+    Me:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        defaultGroupId:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+      required:
+      - userId
+      - displayName
+      - defaultGroupId
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        expiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/Me'
+      required:
+      - accessToken
+      - tokenType
+      - expiresAt
+      - user
+    NewGroup:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+      required:
+      - name
+    Group:
+      type: object
+      additionalProperties: false
+      properties:
+        groupId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        currency:
+          type: string
+          enum:
+          - EUR
+        ownerId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        version:
+          type: integer
+          minimum: 0
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+          minItems: 1
+      required:
+      - groupId
+      - name
+      - currency
+      - ownerId
+      - version
+      - members
+    Groups:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+      required:
+      - items
+    DefaultGroup:
+      type: object
+      additionalProperties: false
+      properties:
+        groupId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+      required:
+      - groupId
+    Invitation:
+      type: object
+      additionalProperties: false
+      properties:
+        inviteToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - inviteToken
+      - expiresAt
+    Join:
+      type: object
+      additionalProperties: false
+      properties:
+        inviteToken:
+          type: string
+          minLength: 20
+          maxLength: 256
+      required:
+      - inviteToken
+    Share:
+      type: object
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        amountMinor:
+          type: integer
+          minimum: 0
+      required:
+      - userId
+      - amountMinor
+    NewExpense:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          enum:
+          - RENT
+          - UTILITIES
+          - GROCERIES
+          - DINING
+          - TRANSPORT
+          - OTHER
+        amountMinor:
+          type: integer
+          minimum: 1
+          maximum: 100000000
+        occurredOn:
+          type: string
+          format: date
+        expectedVersion:
+          type: integer
+          minimum: 0
+        participantIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          minItems: 1
+          uniqueItems: true
+        recurringKey:
+          type: string
+          pattern: ^[a-z0-9_-]{1,40}$
+      required:
+      - title
+      - category
+      - amountMinor
+      - occurredOn
+      - expectedVersion
+    Expense:
+      type: object
+      additionalProperties: false
+      properties:
+        entryId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        groupId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        version:
+          type: integer
+          minimum: 1
+        createdBy:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        createdAt:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          enum:
+          - EUR
+        type:
+          type: string
+          enum:
+          - EXPENSE
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          type: string
+          enum:
+          - RENT
+          - UTILITIES
+          - GROCERIES
+          - DINING
+          - TRANSPORT
+          - OTHER
+        amountMinor:
+          type: integer
+          minimum: 1
+          maximum: 100000000
+        occurredOn:
+          type: string
+          format: date
+        paidBy:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        shares:
+          type: array
+          items:
+            $ref: '#/components/schemas/Share'
+          minItems: 1
+        recurringKey:
+          type: string
+          pattern: ^[a-z0-9_-]{1,40}$
+      required:
+      - entryId
+      - groupId
+      - version
+      - createdBy
+      - createdAt
+      - currency
+      - type
+      - title
+      - category
+      - amountMinor
+      - occurredOn
+      - paidBy
+      - shares
+    Debt:
+      type: object
+      additionalProperties: false
+      properties:
+        fromUserId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        toUserId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        amountMinor:
+          type: integer
+          minimum: 1
+      required:
+      - fromUserId
+      - toUserId
+      - amountMinor
+    Balances:
+      type: object
+      additionalProperties: false
+      properties:
+        groupId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        version:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+          - EUR
+        debts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Debt'
+        myPayableMinor:
+          type: integer
+          minimum: 0
+        myReceivableMinor:
+          type: integer
+          minimum: 0
+      required:
+      - groupId
+      - version
+      - currency
+      - debts
+      - myPayableMinor
+      - myReceivableMinor
+    NewSettlement:
+      type: object
+      additionalProperties: false
+      properties:
+        toUserId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        expectedVersion:
+          type: integer
+          minimum: 0
+        expectedAmountMinor:
+          type: integer
+          minimum: 1
+      required:
+      - toUserId
+      - expectedVersion
+      - expectedAmountMinor
+    Settlement:
+      type: object
+      additionalProperties: false
+      properties:
+        entryId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        groupId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        version:
+          type: integer
+          minimum: 1
+        createdBy:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        createdAt:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          enum:
+          - EUR
+        type:
+          type: string
+          enum:
+          - SETTLEMENT
+        fromUserId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        toUserId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        amountMinor:
+          type: integer
+          minimum: 1
+      required:
+      - entryId
+      - groupId
+      - version
+      - createdBy
+      - createdAt
+      - currency
+      - type
+      - fromUserId
+      - toUserId
+      - amountMinor
+    Entry:
+      oneOf:
+      - $ref: '#/components/schemas/Expense'
+      - $ref: '#/components/schemas/Settlement'
+    LedgerPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+    Home:
+      type: object
+      additionalProperties: false
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        defaultGroupId:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        activeGroupId:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        balances:
+          anyOf:
+          - $ref: '#/components/schemas/Balances'
+          - type: 'null'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+          maxItems: 10
+      required:
+      - groups
+      - defaultGroupId
+      - activeGroupId
+      - balances
+      - recent
+    CategoryTotal:
+      type: object
+      additionalProperties: false
+      properties:
+        category:
+          type: string
+          enum:
+          - RENT
+          - UTILITIES
+          - GROCERIES
+          - DINING
+          - TRANSPORT
+          - OTHER
+        totalMinor:
+          type: integer
+          minimum: 0
+      required:
+      - category
+      - totalMinor
+    Totals:
+      type: object
+      additionalProperties: false
+      properties:
+        fromDate:
+          type: string
+          format: date
+        throughDate:
+          type: string
+          format: date
+        currency:
+          type: string
+          enum:
+          - EUR
+        expenseCount:
+          type: integer
+          minimum: 0
+        totalMinor:
+          type: integer
+          minimum: 0
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryTotal'
+          uniqueItems: true
+      required:
+      - fromDate
+      - throughDate
+      - currency
+      - expenseCount
+      - totalMinor
+      - categories
+    Series:
+      type: object
+      additionalProperties: false
+      properties:
+        seriesId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+          uniqueItems: true
+      required:
+      - seriesId
+      - dates
+    InferenceInput:
+      type: object
+      additionalProperties: false
+      properties:
+        asOf:
+          type: string
+          format: date
+        totals:
+          $ref: '#/components/schemas/Totals'
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/Series'
+      required:
+      - asOf
+      - totals
+      - series
+    Finding:
+      type: object
+      additionalProperties: false
+      properties:
+        seriesId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        expectedOn:
+          type: string
+          format: date
+        graceDays:
+          type: integer
+          minimum: 0
+          maximum: 31
+        historyMonths:
+          type: integer
+          minimum: 3
+          maximum: 6
+      required:
+      - seriesId
+      - expectedOn
+      - graceDays
+      - historyMonths
+    ModelOutput:
+      type: object
+      additionalProperties: false
+      properties:
+        modelVersion:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        narrative:
+          type: string
+          maxLength: 500
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
+        insufficientSeries:
+          type: integer
+          minimum: 0
+      required:
+      - modelVersion
+      - narrative
+      - findings
+      - insufficientSeries
+    Reminder:
+      type: object
+      additionalProperties: false
+      properties:
+        recurringKey:
+          type: string
+          pattern: ^[a-z0-9_-]{1,40}$
+        expectedOn:
+          type: string
+          format: date
+        graceDays:
+          type: integer
+          minimum: 0
+          maximum: 31
+        historyMonths:
+          type: integer
+          minimum: 3
+          maximum: 6
+      required:
+      - recurringKey
+      - expectedOn
+      - graceDays
+      - historyMonths
+    Insight:
+      type: object
+      additionalProperties: false
+      properties:
+        groupId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        version:
+          type: integer
+          minimum: 0
+        asOf:
+          type: string
+          format: date
+        totals:
+          $ref: '#/components/schemas/Totals'
+        mode:
+          type: string
+          enum:
+          - MODEL
+          - TOTALS_ONLY
+        modelVersion:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        narrative:
+          type: string
+          maxLength: 500
+        reminders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reminder'
+        insufficientSeries:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        reason:
+          anyOf:
+          - type: string
+            enum:
+            - TIMEOUT
+            - UNAVAILABLE
+            - INVALID_OUTPUT
+            - PROBE_FAILED
+          - type: 'null'
+      required:
+      - groupId
+      - version
+      - asOf
+      - totals
+      - mode
+      - modelVersion
+      - narrative
+      - reminders
+      - insufficientSeries
+      - reason
+    Health:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - READY
+          - UNAVAILABLE
+        modelVersion:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+      required:
+      - status
+      - modelVersion
+    CheckRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        suite:
+          type: string
+          enum:
+          - monthly-v1
+      required:
+      - suite
+    Check:
+      type: object
+      additionalProperties: false
+      properties:
+        checkId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        checkedAt:
+          type: string
+          format: date-time
+        source:
+          type: string
+          enum:
+          - LOCAL
+          - MANOLO
+          - NONE
+        status:
+          type: string
+          enum:
+          - PASS
+          - FAIL
+          - UNKNOWN
+        modelVersion:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        suite:
+          type: string
+          enum:
+          - monthly-v1
+        passed:
+          type: integer
+          minimum: 0
+          maximum: 6
+        total:
+          type: integer
+          minimum: 6
+          maximum: 6
+        latencyMs:
+          type: integer
+          minimum: 0
+        peakRssKiB:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        failedCases:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+        reason:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+      required:
+      - checkId
+      - checkedAt
+      - source
+      - status
+      - modelVersion
+      - suite
+      - passed
+      - total
+      - latencyMs
+      - peakRssKiB
+      - failedCases
+      - reason
+    Audit:
+      type: object
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        requestId:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        at:
+          type: string
+          format: date-time
+        actorId:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        action:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,64}$
+        groupId:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        resourceId:
+          anyOf:
+          - type: string
+            pattern: ^[a-zA-Z0-9_-]{1,64}$
+          - type: 'null'
+        outcome:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILURE
+          - DENIED
+          - REPLAY
+        httpStatus:
+          type: integer
+          minimum: 100
+          maximum: 599
+        durationMs:
+          type: integer
+          minimum: 0
+      required:
+      - eventId
+      - requestId
+      - at
+      - actorId
+      - action
+      - groupId
+      - resourceId
+      - outcome
+      - httpStatus
+      - durationMs
+    AuditPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - nextCursor
+  responses:
+    E400:
+      description: Invalid payload, header or cursor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: Invalid, missing or expired credential
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Insufficient privileges
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Resource unavailable to this caller
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Duplicate, version, balance or idempotency conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Business validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E429:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: Dependency or durable storage unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
