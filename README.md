@@ -8,7 +8,9 @@ Three flatmates share a grocery bill. Two take the bus. Everyone can see both en
 [REST API guide](docs/API.md) · [OpenAPI 3.1 contract](openapi.yaml) · [Model and MANOLO integration](docs/MANOLO.md) · [Ledger example](examples/ledger.json) · [Model examples](examples/monthly-v1.json)
 
 > **What is ready**  
-> This repository starter contains a design, API contracts, synthetic examples and an offline reference check. The web app, containers, production inference service and MANOLO integration remain to be built. Resource limits and acceptance thresholds are proposed targets. No live performance results are claimed.
+> The design, API contracts and synthetic suite ([`examples/monthly-v1.json`](examples/monthly-v1.json)) are here, along with working code: the API ([`apps/api`](apps/api)), a first web UI ([`apps/web`](apps/web)), the Python model service ([`services/model`](services/model)) and local model monitoring. Each folder's README explains how to run it. Still to do: `compose.yaml` and the app container, a real MANOLO adapter (no organiser spec yet), `examples/ledger.json` and `examples/check.py`. Resource limits and acceptance thresholds are proposed targets. No live performance results are claimed.
+
+![Shared Ledger project structure: the repository tree on the left; on the right the browser, the API with its public :8080 and private :8081 listeners, MongoDB, the Python model service and the audit volume](project-structure.svg)
 
 ## Start here
 

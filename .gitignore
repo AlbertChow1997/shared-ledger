@@ -10,6 +10,7 @@ __pycache__/
 # Secrets, live logs and volumes (see README "Messages and configuration")
 .env
 .env.*
+!.env.example
 secrets/
 *.pem
 logs/
@@ -21,3 +22,6 @@ data/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local runtime data (audit files, spools)
+var/

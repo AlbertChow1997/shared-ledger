@@ -1,0 +1,153 @@
+{
+  "suite": "monthly-v1",
+  "modelVersion": "seasonal-median-v1",
+  "asOf": "2026-12-10",
+  "description": "Synthetic acceptance suite from docs/MANOLO.md section 5. Each case is a complete InferenceInput and the full expected ModelOutput, narrative included. Amounts are integer EUR cents. Money in narratives uses a comma thousands separator and exactly two decimals.",
+  "cases": [
+    {
+      "id": "missing",
+      "description": "Three consecutive bills on the fifth, none in December: one finding for 5 December (first eligible alert date is 9 December).",
+      "input": {
+        "asOf": "2026-12-10",
+        "totals": {
+          "fromDate": "2026-11-11",
+          "throughDate": "2026-12-10",
+          "currency": "EUR",
+          "expenseCount": 2,
+          "totalMinor": 1400,
+          "categories": [
+            { "category": "GROCERIES", "totalMinor": 1000 },
+            { "category": "TRANSPORT", "totalMinor": 400 }
+          ]
+        },
+        "series": [{ "seriesId": "s1", "dates": ["2026-09-05", "2026-10-05", "2026-11-05"] }]
+      },
+      "expected": {
+        "modelVersion": "seasonal-median-v1",
+        "narrative": "2 expenses in the last 30 days totalled €14.00. Groceries led at €10.00.",
+        "findings": [{ "seriesId": "s1", "expectedOn": "2026-12-05", "graceDays": 3, "historyMonths": 3 }],
+        "insufficientSeries": 0
+      }
+    },
+    {
+      "id": "recorded",
+      "description": "Same history plus a bill on 6 December: the current-month record suppresses the reminder.",
+      "input": {
+        "asOf": "2026-12-10",
+        "totals": {
+          "fromDate": "2026-11-11",
+          "throughDate": "2026-12-10",
+          "currency": "EUR",
+          "expenseCount": 3,
+          "totalMinor": 5400,
+          "categories": [
+            { "category": "UTILITIES", "totalMinor": 4000 },
+            { "category": "GROCERIES", "totalMinor": 1000 },
+            { "category": "TRANSPORT", "totalMinor": 400 }
+          ]
+        },
+        "series": [{ "seriesId": "s1", "dates": ["2026-09-05", "2026-10-05", "2026-11-05", "2026-12-06"] }]
+      },
+      "expected": {
+        "modelVersion": "seasonal-median-v1",
+        "narrative": "3 expenses in the last 30 days totalled €54.00. Utilities led at €40.00.",
+        "findings": [],
+        "insufficientSeries": 0
+      }
+    },
+    {
+      "id": "grace",
+      "description": "Typical date is 7 December; 10 December is the last grace day, so no finding yet. Singular narrative.",
+      "input": {
+        "asOf": "2026-12-10",
+        "totals": {
+          "fromDate": "2026-11-11",
+          "throughDate": "2026-12-10",
+          "currency": "EUR",
+          "expenseCount": 1,
+          "totalMinor": 2550,
+          "categories": [{ "category": "DINING", "totalMinor": 2550 }]
+        },
+        "series": [{ "seriesId": "s1", "dates": ["2026-09-07", "2026-10-07", "2026-11-07"] }]
+      },
+      "expected": {
+        "modelVersion": "seasonal-median-v1",
+        "narrative": "1 expense in the last 30 days totalled €25.50. Dining led at €25.50.",
+        "findings": [],
+        "insufficientSeries": 0
+      }
+    },
+    {
+      "id": "not_due",
+      "description": "Typical date is 25 December: not due yet. Thousands separator in the narrative.",
+      "input": {
+        "asOf": "2026-12-10",
+        "totals": {
+          "fromDate": "2026-11-11",
+          "throughDate": "2026-12-10",
+          "currency": "EUR",
+          "expenseCount": 2,
+          "totalMinor": 123456,
+          "categories": [
+            { "category": "RENT", "totalMinor": 120000 },
+            { "category": "UTILITIES", "totalMinor": 3456 }
+          ]
+        },
+        "series": [{ "seriesId": "s1", "dates": ["2026-09-25", "2026-10-25", "2026-11-25"] }]
+      },
+      "expected": {
+        "modelVersion": "seasonal-median-v1",
+        "narrative": "2 expenses in the last 30 days totalled €1,234.56. Rent led at €1,200.00.",
+        "findings": [],
+        "insufficientSeries": 0
+      }
+    },
+    {
+      "id": "cold_start",
+      "description": "Only two historical months: one insufficient series and no finding. Empty spending window.",
+      "input": {
+        "asOf": "2026-12-10",
+        "totals": {
+          "fromDate": "2026-11-11",
+          "throughDate": "2026-12-10",
+          "currency": "EUR",
+          "expenseCount": 0,
+          "totalMinor": 0,
+          "categories": []
+        },
+        "series": [{ "seriesId": "s1", "dates": ["2026-10-05", "2026-11-05"] }]
+      },
+      "expected": {
+        "modelVersion": "seasonal-median-v1",
+        "narrative": "No expenses in the last 30 days.",
+        "findings": [],
+        "insufficientSeries": 1
+      }
+    },
+    {
+      "id": "irregular",
+      "description": "Historical days range from the first to the ninth (range 8 > 6): one insufficient series. Category tie broken alphabetically.",
+      "input": {
+        "asOf": "2026-12-10",
+        "totals": {
+          "fromDate": "2026-11-11",
+          "throughDate": "2026-12-10",
+          "currency": "EUR",
+          "expenseCount": 2,
+          "totalMinor": 1000,
+          "categories": [
+            { "category": "GROCERIES", "totalMinor": 500 },
+            { "category": "TRANSPORT", "totalMinor": 500 }
+          ]
+        },
+        "series": [{ "seriesId": "s1", "dates": ["2026-09-01", "2026-10-09", "2026-11-05"] }]
+      },
+      "expected": {
+        "modelVersion": "seasonal-median-v1",
+        "narrative": "2 expenses in the last 30 days totalled €10.00. Groceries led at €5.00.",
+        "findings": [],
+        "insufficientSeries": 1
+      }
+    }
+  ]
+}
